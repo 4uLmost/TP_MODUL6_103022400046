@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Diagnostics;
 
 public class SayaMusicTrack
 {
@@ -8,6 +9,9 @@ public class SayaMusicTrack
 
     public SayaMusicTrack(string title)
     {
+        Debug.Assert(title != null, "Error: Judul track tidak boleh null.");
+        Debug.Assert(title.Length <= 100, "Error: Judul track maksimal 100 karakter.");
+
         this.title = title;
         this.playCount = "0";
 
@@ -17,9 +21,20 @@ public class SayaMusicTrack
 
     public void IncreasePlayCount(int count)
     {
-        int currentPlayCount = int.Parse(this.playCount);
-        currentPlayCount += count;
-        this.playCount = currentPlayCount.ToString();
+        Debug.Assert(count <= 10000000, "Error: Input penambahan play count maksimal 10.000.000 per pemanggilan.");
+        try
+        {
+            checked
+            {
+                int currentPlayCount = int.Parse(this.playCount);
+                currentPlayCount += count;
+                this.playCount = currentPlayCount.ToString();
+            }
+        }
+        catch (OverflowException)
+        {
+            Console.WriteLine("Exception ditangkap: Penambahan play count gagal karena melebihi batas maksimum integer");
+        }
     }
 
     public void PrintTrackDetails()
@@ -40,6 +55,16 @@ class Program
         track1.PrintTrackDetails();
 
         track1.IncreasePlayCount(500000);
+        track1.PrintTrackDetails();
+
+        Console.WriteLine(">>> Memulai uji coba Overflow Exception...");
+
+        for (int i = 0; i < 300; i++)
+        {
+            track1.IncreasePlayCount(10000000);
+        }
+
+        Console.WriteLine("\n>>> Detail lagu setelah terkena exception:");
         track1.PrintTrackDetails();
     }
 }
